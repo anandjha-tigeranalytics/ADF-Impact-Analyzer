@@ -1,0 +1,118 @@
+Overall Purpose
+This code analyzes Azure Data Factory pipeline JSON files to understand data lineage, table/column dependencies, and perform impact analysis when tables or columns are modified or removed.
+Step-by-Step Functionality:
+1. Data Classes and Structure Setup
+
+TableReference: Stores information about each table/column reference found (pipeline name, activity name, table name, etc.)
+LineageNode: Represents nodes in the data lineage graph
+ADFPipelineAnalyzer: Main class that orchestrates the analysis
+
+2. File Loading (load_pipeline_files)
+
+Scans a directory for ADF JSON files
+Loads pipeline files from /pipeline subdirectory
+Loads dataset files from /dataset subdirectory
+Stores all loaded data in memory for analysis
+
+3. SQL Query Analysis
+
+extract_table_name_from_query: Uses regex patterns to find table names in SQL queries (FROM, JOIN, UPDATE, INSERT, DELETE clauses)
+extract_column_names_from_query: Extracts column names from SELECT statements in SQL queries
+
+4. Activity Analysis
+The code analyzes different types of ADF activities:
+
+Copy Activities (analyze_copy_activity):
+
+Analyzes source and sink datasets
+Extracts table/column references from SQL queries
+Identifies data flow patterns
+
+
+Lookup Activities (analyze_lookup_activity):
+
+Analyzes lookup source datasets
+Extracts references from lookup queries
+
+
+Stored Procedure Activities (analyze_stored_procedure_activity):
+
+Records stored procedure references
+
+
+Script Activities (analyze_script_activity):
+
+Analyzes SQL scripts within activities
+
+
+
+5. Dataset Analysis (analyze_dataset_reference)
+
+Links dataset definitions to actual table names
+Extracts table information from dataset type properties
+
+6. Pipeline Analysis (analyze_pipeline)
+
+Iterates through all activities in each pipeline
+Routes each activity to the appropriate analysis method based on activity type
+
+7. Impact Analysis (get_impact_analysis)
+
+Given a table/column name, finds all pipelines and activities that reference it
+Assesses risk level (LOW, MEDIUM, HIGH, CRITICAL) based on impact scope
+Returns detailed information about what would be affected by changes
+
+8. Lineage Reporting (generate_lineage_report)
+
+Traces data flow for a specific table or column
+Identifies upstream dependencies (data sources)
+Identifies downstream dependencies (data destinations)
+Maps complete pipeline flow
+
+9. Summary Reporting (generate_summary_report)
+
+Provides overview statistics:
+
+Total pipelines analyzed
+Number of table/column references
+Activity type distribution
+Most referenced tables and pipelines
+
+
+
+10. Export Functionality (export_results)
+
+Saves all analysis results to a JSON file
+Includes summary data and detailed reference information
+
+11. Command Line Interface (main function)
+
+Provides CLI with options for:
+
+Specifying input directory
+Setting output file
+Running impact analysis on specific tables/columns
+Generating lineage reports
+
+
+
+12. Pretty Print Functions
+
+print_impact_analysis: Formats impact analysis results
+print_lineage_report: Formats lineage information
+print_summary_report: Formats summary statistics
+
+Key Use Cases:
+
+Impact Assessment: Before removing/modifying a table or column, understand what pipelines will break
+Data Lineage: Trace where data comes from and where it goes
+Documentation: Generate comprehensive reports of data dependencies
+Migration Planning: Understand pipeline complexity and interdependencies
+
+Example Workflow:
+
+Point tool at ADF export directory
+Tool scans and loads all pipeline/dataset JSON files
+Analyzes each activity for table/column references
+Generates reports showing data flow and dependencies
+Provides impact analysis for specific changes
